@@ -7,12 +7,12 @@
 Summary:		Security and system auditing tool
 Name:			lynis
 Version:		1.2.9
-Release:		2
+Release:		3
 License:		GPL
 Group:			System/Configuration/Other
 Source:			lynis-%{version}.tar.gz
 BuildRoot:		 %{_tmppath}/%{name}-%{version}-build  
-URL:			https://www.rootkit.nl/
+URL:			https://cisofy.com/lynis/
 BuildArch:		noarch
 %if 0%{?mandriva_version}
 BuildRequires: spec-helper
