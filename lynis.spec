@@ -1,90 +1,46 @@
-
-%define _includedir	/usr/share/lynis/include
-%define _pluginsdir	/usr/share/lynis/plugins
-%define _dbdir		/usr/share/lynis/db
-%define _bindir		/usr/bin
-
-Summary:		Security and system auditing tool
-Name:			lynis
-Version:		1.2.9
-Release:		3
-License:		GPL
-Group:			System/Configuration/Other
-Source:			lynis-%{version}.tar.gz
-BuildRoot:		 %{_tmppath}/%{name}-%{version}-build  
-URL:			https://cisofy.com/lynis/
-BuildArch:		noarch
-%if 0%{?mandriva_version}
-BuildRequires: spec-helper
-%endif
+Summary:	Security and system auditing tool
+Name:		lynis
+Version:	3.1.7
+Release:	1
+License:	GPLv3
+Group:		System/Configuration/Other
+# https://snapshot.debian.org/file/e971a1065bdd431aee759375d1c534ece67df7e1
+Source0:	lynis-%{version}.tar.gz
+URL:		https://cisofy.com/lynis/
+BuildArch:	noarch
 
 %description
-Lynis is a security and system auditing tool. It scans a system on the
+Lynis is a security and system auditing tool. It scans a system for
+security settings, logging, installed software, and common hardening
+gaps.
 
-
-most interesting parts useful for audits, like:
-     - Security enhancements
-     - Logging and auditing options
-     - Banner identification
-     - Software availability
-
-Lynis is released as a GPL licensed project and free for everyone to use.
-
-See http://www.rootkit.nl for a full description and documentation.
+3.1.6 added OpenMandriva detection. 3.1.7 updates the end-of-life
+database and OS detection.
 
 %prep
-
-
-# Make directory with our name, instead of with version
-%setup -q
-
-
-
-%build
+%setup -q -n lynis
 
 %install
-# Install profile
-install -d ${RPM_BUILD_ROOT}/etc/lynis
-install default.prf ${RPM_BUILD_ROOT}/etc/lynis
-# Install binary
-install -d ${RPM_BUILD_ROOT}/%{_bindir}
-install lynis ${RPM_BUILD_ROOT}/%{_bindir}
-# Install man page
-install -d ${RPM_BUILD_ROOT}/%{_mandir}/man8
-install lynis.8 ${RPM_BUILD_ROOT}/%{_mandir}/man8
-# Install functions/includes
-install -d ${RPM_BUILD_ROOT}%{_includedir}
-install include/* ${RPM_BUILD_ROOT}%{_includedir}
-# Install plugins
-install -d ${RPM_BUILD_ROOT}%{_pluginsdir}
-install plugins/* ${RPM_BUILD_ROOT}%{_pluginsdir}
-# Install database files
-install -d ${RPM_BUILD_ROOT}%{_dbdir}
-install db/* ${RPM_BUILD_ROOT}%{_dbdir}
-
-
-%clean
-[ "$RPM_BUILD_ROOT" != "/" ] && rm -rf "$RPM_BUILD_ROOT"
+install -d %{buildroot}%{_sysconfdir}/lynis
+install -m 644 default.prf %{buildroot}%{_sysconfdir}/lynis/default.prf
+install -d %{buildroot}%{_bindir}
+install -m 755 lynis %{buildroot}%{_bindir}/lynis
+install -d %{buildroot}%{_mandir}/man8
+install -m 644 lynis.8 %{buildroot}%{_mandir}/man8/lynis.8
+install -d %{buildroot}/usr/share/lynis/include
+install -d %{buildroot}/usr/share/lynis/plugins
+install -d %{buildroot}/usr/share/lynis/db
+cp -a include/. %{buildroot}/usr/share/lynis/include/
+cp -a plugins/. %{buildroot}/usr/share/lynis/plugins/
+cp -a db/. %{buildroot}/usr/share/lynis/db/
 
 %files
-%defattr(-,root,root)
-# Binaries
-
 %{_bindir}/lynis
-# Man page and docs
-%doc CHANGELOG FAQ LICENSE README
-%doc %{_mandir}/man8/lynis.8.*
-/etc/lynis/default.prf
-%{_dbdir}/*
-%{_includedir}/*
-%{_pluginsdir}/*
-%dir /etc/lynis
-%dir /usr/share/lynis
-%dir /usr/share/lynis/db
-%dir /usr/share/lynis/include
-%dir /usr/share/lynis/plugins
-
-
+%doc CHANGELOG.md FAQ LICENSE README
+%{_mandir}/man8/lynis.8*
+%dir %{_sysconfdir}/lynis
+%config(noreplace) %{_sysconfdir}/lynis/default.prf
+/usr/share/lynis
 
 %changelog
 * Mon Oct 04 2010 Zombie Ryushu <ryushu@mandriva.org> 1.2.9-1mdv2011.0
